@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.veil.design.veilIsDebugBuild
+import chat.simplex.common.veil.screens.settings.VeilFlowHeader
+import chat.simplex.common.veil.screens.settings.veilSettingsActive
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.platform.*
 import dev.icerock.moko.resources.compose.painterResource
@@ -24,7 +26,9 @@ fun DeveloperView(withAuth: (title: String, desc: String, block: () -> Unit) -> 
   val m = chatModel
   ColumnWithScrollBar {
     val uriHandler = LocalUriHandler.current
-    AppBarTitle(stringResource(MR.strings.settings_developer_tools))
+    if (veilSettingsActive()) {
+      VeilFlowHeader(stringResource(MR.strings.veil_adv_row_dev), MR.images.ic_code, stringResource(MR.strings.veil_set_sum_advanced))
+    } else AppBarTitle(stringResource(MR.strings.settings_developer_tools))
     val developerTools = m.controller.appPrefs.developerTools
     val devTools = remember { developerTools.state }
     val unchangedHints = mutableStateOf(unchangedHintPreferences())

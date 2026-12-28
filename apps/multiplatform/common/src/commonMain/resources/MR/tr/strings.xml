@@ -3127,7 +3127,7 @@
   <string name="veil_set_row_tor">Tor ve durum</string>
   <string name="veil_set_row_about">Hakkında ve lisanslar</string>
   <string name="veil_set_row_advanced">Gelişmiş</string>
-  <string name="veil_set_sum_advanced">Geliştirici araçları ve sohbet konsolu</string>
+  <string name="veil_set_sum_advanced">İpuçlarını ve tanılama ayarlarını yönet</string>
   <string name="veil_adv_sum_advanced">Başka cihaza taşı, sürüm, geliştirici araçları</string>
   <string name="veil_adv_row_migrate">Başka cihaza taşı</string>
   <string name="veil_adv_sum_migrate">Sohbetlerini yeni bir telefona aktar</string>

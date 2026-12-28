@@ -3434,7 +3434,7 @@
   <string name="veil_set_row_tor">Tor and status</string>
   <string name="veil_set_row_about">About and licenses</string>
   <string name="veil_set_row_advanced">Advanced</string>
-  <string name="veil_set_sum_advanced">Developer tools and chat console</string>
+  <string name="veil_set_sum_advanced">Manage tips and diagnostic settings</string>
   <string name="veil_adv_sum_advanced">Move to another device, version, developer tools</string>
   <string name="veil_adv_row_migrate">Move to another device</string>
   <string name="veil_adv_sum_migrate">Transfer your chats to a new phone</string>
