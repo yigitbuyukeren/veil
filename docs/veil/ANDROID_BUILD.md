@@ -14,6 +14,21 @@ Verified 2026-11-04 on macOS (Apple silicon), upstream base `v7.0.3` (see [UPSTR
 | ABIs | `arm64-v8a`, `armeabi-v7a` (default); `-Pveil.abis=arm64-v8a` limits the build |
 | Flavor | `foss` (no Play Billing) |
 
+## Android-only checkout (optional)
+
+For day-to-day Android work, use a fresh directory and the [Veil sparse profile](../../scripts/android/veil.sparse). The following Git Bash commands leave an existing checkout untouched.
+
+```bash
+git clone --filter=blob:none --no-checkout --single-branch --branch main https://github.com/yigitbuyukeren/veil.git veil-android
+cd veil-android
+git show HEAD:scripts/android/veil.sparse | git sparse-checkout set --no-cone --stdin
+git checkout main
+```
+
+Open `apps/multiplatform/` in Android Studio. The website, blog, iOS application and bots stay outside this working tree. Gradle still configures the desktop module, and the relay check reads `src/Simplex/Chat/Operators/Presets.hs`. Keep both in the profile. Use the default bundled assets for this checkout.
+
+After pulling a profile change, reapply the `git show` pipeline above. To restore the complete source tree, save your work and run `git sparse-checkout disable`. Use a full checkout for upstream merges, licensing inventories and release verification. The profile only changes which files Git materializes locally. CI and dependency alerts still cover the repository.
+
 ## Steps
 
 ```bash

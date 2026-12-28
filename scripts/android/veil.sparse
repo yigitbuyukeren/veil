@@ -1,0 +1,26 @@
+# Android Studio and the shared Gradle projects, including desktop configuration.
+/apps/multiplatform/
+/AGENTS.md
+/.gitignore
+/.gitmodules
+
+# Veil verification, branding and build tools.
+/.github/
+/scripts/android/
+/scripts/branding/
+/scripts/ci/
+/scripts/emulator/
+/src/Simplex/Chat/Operators/Presets.hs
+
+# Product, licence records and the local targets linked by the Veil guides.
+/LICENSE
+/NOTICE
+/PRIVACY.md
+/SECURITY.md
+/README.md
+/README.tr.md
+/docs/veil/
+/docs/CODE_OF_CONDUCT.md
+/docs/CONTRIBUTING.md
+/docs/THIRD_PARTY_NOTICES.md
+/simplex-chat.cabal

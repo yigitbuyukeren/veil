@@ -107,7 +107,7 @@ Group voice/video calls, public group discovery, paid features, custom crypto, u
 
 ## Veil ve SimpleX sınırlarını sadeleştirme planı
 
-**Öneri · 28 Aralık 2026 · İncelenen sürüm `2f80460cd`.** Bu çalışma M1 içindeki arayüz ve bakım işlerini sıralar. [Yayın kararı](M1_RELEASE_REPORT.md) ve mevcut doğrulama koşulları geçerlidir. Bulgular kaynak koddan çıkarıldı. Ekranların cihazdaki görünümü henüz doğrulanmadı.
+**28 Aralık 2026 · İlk inceleme `2f80460cd`.** Aşağıdaki tablo ilk incelemede bulunan geçişleri gösterir. Uygulanan değişiklikler [ekran haritasında](DESIGN.md), test sonuçları ve açık cihaz kontrolleri [geliştirme kaydında](DEVELOPMENT_STATUS.md) yer alıyor. [Yayın kararı](M1_RELEASE_REPORT.md) ve mevcut doğrulama koşulları geçerlidir.
 
 ### Neyi koruyoruz?
 
@@ -115,9 +115,9 @@ Group voice/video calls, public group discovery, paid features, custom crypto, u
 - **Mesajlaşma altyapısı.** SimpleX Chat 7.0.3’ün [imzası ve özeti doğrulanan çekirdeği](NATIVE_CORE.md), protokol ve şifreleme aynı kalır. Veil, ağ kurallarını [uygulama katmanında](../../apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/model/VeilNetworkPolicy.kt) uygular. Orbot, doğrudan bağlantı yasağı ve varsayılan olarak kapalı aramaların Tor dışı medya uyarısı korunur. [SimpleX atıfları](../../NOTICE) ve [ağ kullanım koşulları](RELAY_USAGE.md) görünür kalır.
 - **Ortak kod.** [Veil paketinde](../../apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/veil) 72 ekran dosyası, 21 tasarım dosyası, 8 veri dosyası ve `VeilUi.kt` var. [İçe aktarılan sürüme](UPSTREAM.md) göre ortak `views/` dizininde de 30 Kotlin dosyası değişmiş. Bunlar dosya sayılarıdır. Bir ekran birden fazla dosya kullanabilir.
 
-### Hangi geçişte ne değişiyor?
+### İlk incelemede hangi geçişler belirlendi?
 
-| Kullanıcı adımı | Mevcut kod yolu | Önerilen sınır |
+| Kullanıcı adımı | İlk incelemedeki kod yolu | Önerilen sınır |
 | --- | --- | --- |
 | Uygulamayı açma | [App.kt](../../apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/App.kt) ilk kurulumu ve sohbet listesini Veil’e yönlendiriyor. [Tema](../../apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/ui/theme/Theme.kt) ortak bileşenlere de Gece veya Sis renklerini veriyor. | Mevcut tema köprüsünü koru. Eksik başlık, boşluk ve geri dönüş davranışını ilgili ekranda düzelt. |
 | Sohbet → arama veya içerik filtresi | [ChatView.kt](../../apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/chat/ChatView.kt) normalde `VeilChatTopBar`, arama veya filtre açıkken `ChatInfoToolbar` gösteriyor. | Arama ve filtre için Tül görünümünü ekle. Mevcut sorgu, filtre ve sonuç durumunu kullan. |
@@ -130,7 +130,11 @@ Group voice/video calls, public group discovery, paid features, custom crypto, u
 1. **Önce sohbet içi arama.** [VeilChatTopBar.kt](../../apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/veil/screens/chat/VeilChatTopBar.kt) içinde arama ve filtre görünümünü hazırla. `ChatView.kt` mevcut durum ve eylemleri iletsin. Seçim modunu, ortak arama mantığını ve masaüstü yolunu koru. [VeilChatTest.kt](../../apps/multiplatform/common/src/commonTest/kotlin/chat/simplex/common/veil/screens/chat/VeilChatTest.kt) içine normal, arama, filtre ve seçim durumları için geçiş testleri ekle. Kişi ve grup sohbetinde sorgu yazma, sonuçsuz arama, sonuç seçme, filtre temizleme ve geri tuşunu dene. Aramayı iptal edince aynı sohbet, taslak ve liste konumu korunmalı.
 2. **Sonra görünür metin ve gezinme.** Sürüm bilgisi, sohbet bilgisi, izin açıklamaları ve bildirimleri sırayla incele. Bazı servis kanal adları zaten Veil kullanıyor. Yalnız görünen ve yanlış olan metni düzelt. Türkçe ve İngilizceyi Gece ve Sis temalarında, büyük yazı ve ekran okuyucuyla kontrol et. Kanal tercihleri güncellemeden sonra korunmalı.
 3. **Hassas işlemler ayrı değişiklikler olsun.** Kilit, veritabanı parolası ve cihaz taşıma için bağımsız kabul kayıtları tut. Yalnızca deneme profillerinde iptal, hatalı giriş, yeniden açma ve geri dönüşü doğrula. Taşımada vekil sunucu yokken, aktarım kesildiğinde ve yeniden başlatıldığında mevcut korumaları kontrol et. [Yedekleme](BACKUP_TESTS.md) ve [ağ](TOR_ONLY.md) koşulları geçerli.
-4. **Depoyu ayrı bir adımda sadeleştir.** Günlük geliştirmede önce Android Studio’da `apps/multiplatform/` klasörünü aç. Bu görünüm deponun tamamını ve GitHub’ın bağımlılık taramasını korur. Fiziksel ayrım gerekiyorsa önce `website/` ve `blog/`, sonra `apps/ios/` ile ilgili betikleri değerlendir. [Destek botunu](../../apps/simplex-support-bot/README.md) ayrı değerlendir. Botun Node.js bağımlılıkları Android çekirdeğinden ayrı sürümlenir ve Veil’e özgü güvenlik güncellemeleri içerir. Bir klasörü ayırmadan önce onu kullanan betikleri, belgeleri, lisansları ve güncelleme yolunu çıkar. Her adayı ayrı bir geçici kopyada dışarıda bırakarak doğrula. Geçmişi veya ana çalışma ağacını değiştirme.
+4. **Depoyu ayrı bir adımda sadeleştir.** Günlük geliştirmede önce Android Studio’da `apps/multiplatform/` klasörünü aç. Bu görünüm deponun tamamını ve GitHub’ın bağımlılık taramasını korur. Fiziksel ayrım gerekiyorsa önce `website/` ve `blog/`, sonra `apps/ios/` ile ilgili betikleri değerlendir. [Destek botunu](https://github.com/yigitbuyukeren/veil/blob/main/apps/simplex-support-bot/README.md) ayrı değerlendir. Botun Node.js bağımlılıkları Android çekirdeğinden ayrı sürümlenir ve Veil’e özgü güvenlik güncellemeleri içerir. Bir klasörü ayırmadan önce onu kullanan betikleri, belgeleri, lisansları ve güncelleme yolunu çıkar. Her adayı ayrı bir geçici kopyada dışarıda bırakarak doğrula. Geçmişi veya ana çalışma ağacını değiştirme.
+
+### Android çalışma kopyası
+
+[Android için Git profili](ANDROID_BUILD.md#android-only-checkout-optional) ayrı bir çalışma kopyasında kullanılabilir. Web sitesi, blog, iOS ve botlar bu kopyada görünmez. Ana depoda tüm kaynaklar, lisans kayıtları ve bağımlılık uyarıları korunur. Profil değişikliği, kullanıcıların mevcut çalışma kopyalarını kendiliğinden değiştirmez.
 
 ### Depo ayrımı için durma koşulları
 
