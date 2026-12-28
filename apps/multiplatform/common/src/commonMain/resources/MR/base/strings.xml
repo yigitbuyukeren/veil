@@ -3341,6 +3341,7 @@
   <string name="veil_chat_back">Back</string>
   <string name="veil_chat_open_info">Chat info</string>
   <string name="veil_chat_search">Search in chat</string>
+  <string name="veil_chat_no_matches">No messages match this search.</string>
   <string name="veil_chat_verified">Verified</string>
   <string name="veil_chat_unverified">Not verified · compare the code</string>
   <string name="veil_chat_incognito">incognito profile</string>

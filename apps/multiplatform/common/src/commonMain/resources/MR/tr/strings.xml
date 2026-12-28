@@ -3033,6 +3033,7 @@
   <string name="veil_chat_back">Geri</string>
   <string name="veil_chat_open_info">Sohbet bilgisi</string>
   <string name="veil_chat_search">Sohbette ara</string>
+  <string name="veil_chat_no_matches">Bu aramayla eşleşen mesaj yok.</string>
   <string name="veil_chat_verified">Doğrulandı</string>
   <string name="veil_chat_unverified">Doğrulanmadı · kodu karşılaştır</string>
   <string name="veil_chat_incognito">gizli profil</string>

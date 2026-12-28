@@ -935,7 +935,7 @@ fun ChatLayout(
   scrollToItemId: MutableState<Long?>,
   attachmentOption: MutableState<AttachmentOption?>,
   attachmentBottomSheetState: ModalBottomSheetState,
-  searchValue: State<String>,
+  searchValue: MutableState<String>,
   useLinkPreviews: Boolean,
   linkMode: SimplexLinkMode,
   selectedChatItems: MutableState<Set<Long>?>,
@@ -1014,6 +1014,18 @@ fun ChatLayout(
         val remoteHostId = remember { remoteHostId }.value
         val chat = remember { chat }.value
         val chatInfo = chat?.chatInfo
+        val veilSearch = if (chat != null && veilChatActive() && chatsCtx.secondaryContextFilter == null) {
+          val search = remember(chat.id, chatsCtx) {
+            VeilChatSearchState(scope, searchValue, contentFilter, isCurrent = { chat.id == chatModel.chatId.value }) { text, option ->
+              withContext(Dispatchers.Default) {
+                apiFindMessages(chatsCtx, chat, option?.contentTag, text)
+              }
+              chatsCtx.chatItems.value.isNotEmpty()
+            }
+          }
+          DisposableEffect(search) { onDispose { search.cancel() } }
+          search
+        } else null
         val oneHandUI = remember { veilForceOff(appPrefs.oneHandUI.state) } // Veil: the chat bar is always on top
         val chatBottomBar = remember { veilForceOff(appPrefs.chatBottomBar.state) }
         val composeViewFocusRequester = remember { if (appPlatform.isDesktop) FocusRequester() else null }
@@ -1038,7 +1050,14 @@ fun ChatLayout(
                   useLinkPreviews, linkMode, scrollToItemId, selectedChatItems, showMemberInfo, showChatInfo = info, loadMessages, deleteMessage, deleteMessages, archiveReports,
                   receiveFile, cancelFile, joinGroup, acceptCall, acceptFeature, openDirectChat, forwardItem,
                   updateContactStats, updateMemberStats, syncContactConnection, syncMemberConnection, findModelChat, findModelMember,
-                  setReaction, showItemDetails, markItemsRead, markChatRead, closeSearch, remember { { onComposed(it) } }, developerTools, showViaProxy, contentFilter,
+                  setReaction, showItemDetails, markItemsRead, markChatRead, { veilSearch?.cancel(); closeSearch() }, remember { { onComposed(it) } }, developerTools, showViaProxy, contentFilter, veilSearch,
+                )
+              }
+              if (veilSearch?.noMatches == true && chatsCtx.chatItems.value.isEmpty()) {
+                Text(
+                  stringResource(MR.strings.veil_chat_no_matches),
+                  Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+                  style = VeilTheme.type.body.copy(color = VeilTheme.colors.ink2),
                 )
               }
               if (chatInfo is ChatInfo.Group && composeState.value.message.text.isNotEmpty()) {
@@ -1177,17 +1196,20 @@ fun ChatLayout(
           null -> {
             Column(if (oneHandUI.value && chatBottomBar.value) Modifier.align(Alignment.BottomStart).imePadding() else Modifier) {
               Box {
-                if (selectedChatItems.value == null) {
-                  if (chatInfo != null) {
-                    // Veil: Veil top bar, except while searching (the search field is upstream's app bar)
-                    if (veilChatActive() && !showSearch.value && contentFilter.value == null) {
-                      VeilChatTopBar(chatInfo, back, openInfo = info, openSearch = { showSearch.value = true }, startCall = startCall, endCall = endCall)
-                    } else {
-                      ChatInfoToolbar(chatsCtx, chatInfo, back, info, startCall, endCall, addMembers, openGroupLink, changeNtfsState, onSearchValueChanged, showSearch, contentFilter, availableContent, searchPlaceholder)
-                    }
-                  }
-                } else {
-                  SelectedItemsCounterToolbar(selectedChatItems, !oneHandUI.value || !chatBottomBar.value)
+                val mode = chatBarMode(selectedChatItems.value != null, showSearch.value, contentFilter.value != null)
+                when {
+                  mode == ChatBarMode.Selection -> SelectedItemsCounterToolbar(selectedChatItems, !oneHandUI.value || !chatBottomBar.value)
+                  chat == null || chatInfo == null -> Unit
+                  veilSearch == null -> ChatInfoToolbar(chatsCtx, chatInfo, back, info, startCall, endCall, addMembers, openGroupLink, changeNtfsState, onSearchValueChanged, showSearch, contentFilter, availableContent, searchPlaceholder)
+                  mode == ChatBarMode.Normal -> VeilChatTopBar(chatInfo, back, openInfo = info, openSearch = { showSearch.value = true }, startCall = startCall, endCall = endCall)
+                  else -> VeilChatSearchBar(
+                    chatInfo.id, searchValue.value, contentFilter.value, availableContent.value,
+                    change = veilSearch::change,
+                    close = {
+                      veilSearch.change("", null)
+                      closeSearch()
+                    },
+                  )
                 }
               }
               if (
@@ -1762,7 +1784,7 @@ private fun ContactVerifiedShield() {
 private var reportsListState: LazyListState? = null
 
 @Composable
-fun BoxScope.ChatItemsList(
+internal fun BoxScope.ChatItemsList(
   chatsCtx: ChatModel.ChatsContext,
   remoteHostId: Long?,
   chat: Chat,
@@ -1801,7 +1823,8 @@ fun BoxScope.ChatItemsList(
   onComposed: suspend (chatId: String) -> Unit,
   developerTools: Boolean,
   showViaProxy: Boolean,
-  contentFilter: State<ContentFilter?> = remember { mutableStateOf(null) }
+  contentFilter: State<ContentFilter?> = remember { mutableStateOf(null) },
+  veilSearch: VeilChatSearchState? = null,
 ) {
   val chatInfo = chat.chatInfo
   val loadingTopItems = remember { mutableStateOf(false) }
@@ -1820,7 +1843,7 @@ fun BoxScope.ChatItemsList(
       loadingSide?.value = false
     }
   }
-  val searchValueIsEmpty = remember { derivedStateOf { searchValue.value.isEmpty() } }
+  val searchValueIsEmpty = remember { derivedStateOf { searchValue.value.isEmpty() && (veilSearch == null || contentFilter.value == null) } }
   val searchValueIsNotBlank = remember { derivedStateOf { searchValue.value.isNotBlank() || contentFilter.value != null } }
   val revealedItems = rememberSaveable(stateSaver = serializableSaver()) { mutableStateOf(setOf<Long>()) }
   // not using reversedChatItems inside to prevent possible derivedState bug in Compose when one derived state access can cause crash asking another derived state
@@ -1883,6 +1906,24 @@ fun BoxScope.ChatItemsList(
     }
   })
   SaveReportsStateOnDispose(chatsCtx, listState)
+  // Veil: save a message ID, not a row number. Clearing search can load a different page.
+  if (veilSearch != null) {
+    DisposableEffect(veilSearch) {
+      veilSearch.capturePosition = capture@{
+        val state = listState.value
+        val id = mergedItems.value.items.getOrNull(state.firstVisibleItemIndex)?.newest()?.item?.id ?: return@capture null
+        val offset = state.firstVisibleItemScrollOffset
+        val restore: suspend () -> Unit = {
+          if (id !in mergedItems.value.indexInParentItems) {
+            apiLoadMessages(chatsCtx, remoteHostId, chatInfo.chatType, chatInfo.apiId, ChatPagination.Around(id, ChatPagination.PRELOAD_COUNT * 2))
+          }
+          mergedItems.value.indexInParentItems[id]?.let { listState.value.scrollToItem(it, offset) }
+        }
+        restore
+      }
+      onDispose { veilSearch.capturePosition = { null } }
+    }
+  }
   val maxHeight = remember { derivedStateOf { listState.value.layoutInfo.viewportEndOffset - topPaddingToContentPx.value } }
   val loadingMoreItems = remember { mutableStateOf(false) }
   val animatedScrollingInProgress = remember { mutableStateOf(false) }

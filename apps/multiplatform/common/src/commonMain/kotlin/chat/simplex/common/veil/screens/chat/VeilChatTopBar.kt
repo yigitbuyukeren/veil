@@ -1,6 +1,7 @@
 package chat.simplex.common.veil.screens.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
@@ -11,6 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -28,6 +33,9 @@ import chat.simplex.common.veil.design.*
 import chat.simplex.common.veil.screens.chatlist.VeilIcon
 import chat.simplex.common.veil.screens.chatlist.veilAvatarName
 import chat.simplex.common.views.helpers.AppBarHeight
+import chat.simplex.common.views.chat.ContentFilter
+import chat.simplex.common.views.helpers.DefaultDropdownMenu
+import chat.simplex.common.views.helpers.SearchTextField
 import chat.simplex.res.MR
 import dev.icerock.moko.resources.compose.stringResource
 
@@ -147,11 +155,70 @@ fun VeilChatTopBar(
         VeilIcon(MR.images.ic_videocam, colors.ink2, size = 22.dp)
       }
     }
-    if (chatInfo !is ChatInfo.Local) {
-      VeilIconButton(onClick = openSearch, contentDescription = stringResource(MR.strings.veil_chat_search)) {
-        VeilIcon(MR.images.ic_search, colors.ink2, size = 22.dp)
-      }
+    VeilIconButton(onClick = openSearch, contentDescription = stringResource(MR.strings.veil_chat_search)) {
+      VeilIcon(MR.images.ic_search, colors.ink2, size = 22.dp)
     }
     Box(Modifier.padding(horizontal = 8.dp)) { TorRing(ring, 26.dp) }
+  }
+}
+
+/** Keeps the same insets as the chat bar. Text input and keyboard handling are shared with the other chat views. */
+@Composable
+internal fun VeilChatSearchBar(
+  chatId: String,
+  query: String,
+  filter: ContentFilter?,
+  available: List<ContentFilter>,
+  change: (String, ContentFilter?) -> Unit,
+  close: () -> Unit,
+) {
+  val colors = VeilTheme.colors
+  val menu = remember(chatId) { mutableStateOf(false) }
+  val text = rememberSaveable(chatId, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(query)) }
+  BackHandler(onBack = close)
+  Row(
+    Modifier.fillMaxWidth().background(colors.night).statusBarsPadding()
+      .height(AppBarHeight * fontSizeSqrtMultiplier).padding(horizontal = 6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    VeilIconButton(close, stringResource(MR.strings.veil_chat_back)) {
+      VeilIcon(MR.images.ic_arrow_back_ios_new, colors.ink2, size = 20.dp)
+    }
+    SearchTextField(
+      Modifier.weight(1f).padding(vertical = 4.dp)
+        .background(colors.night2, VeilTheme.shapes.input)
+        .border(1.dp, colors.gradient, VeilTheme.shapes.input).padding(horizontal = 12.dp),
+      alwaysVisible = false,
+      searchText = text,
+      placeholder = stringResource(filter?.searchPlaceholder ?: MR.strings.veil_chat_search),
+      onValueChange = { change(it, filter) },
+    )
+    if (available.isNotEmpty() || filter != null) {
+      Box {
+        val label = stringResource(MR.strings.content_filter_menu_item)
+        val description = if (filter == null) label else label + ", " + stringResource(filter.label)
+        VeilIconButton({ menu.value = true }, description) {
+          VeilIcon(filter?.iconFilled ?: MR.images.ic_photo_library, if (filter == null) colors.ink2 else colors.accent, size = 22.dp)
+        }
+        DefaultDropdownMenu(menu) {
+          for (option in listOf(null) + available) {
+            val active = filter == option
+            val tint = if (active) colors.accent else colors.ink
+            Row(
+              Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .clickable(role = Role.Button) {
+                  menu.value = false
+                  if (!active) change(text.value.text, option)
+                }.semantics { selected = active }.padding(horizontal = 18.dp, vertical = 10.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              VeilIcon(if (option == null) MR.images.ic_forum else if (active) option.iconFilled else option.icon, tint, size = 22.dp)
+              BasicText(stringResource(option?.label ?: MR.strings.content_filter_all_messages), style = VeilTheme.type.body.copy(color = tint))
+            }
+          }
+        }
+      }
+    }
   }
 }

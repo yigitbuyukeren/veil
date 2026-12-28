@@ -12,6 +12,15 @@ import kotlinx.datetime.toLocalDateTime
  * Non-UI logic of the Veil chat screen, free of Compose so it can be unit tested.
  */
 
+internal enum class ChatBarMode { Normal, Search, Filter, Selection }
+
+internal fun chatBarMode(selecting: Boolean, searching: Boolean, filtered: Boolean): ChatBarMode = when {
+  selecting -> ChatBarMode.Selection
+  filtered -> ChatBarMode.Filter
+  searching -> ChatBarMode.Search
+  else -> ChatBarMode.Normal
+}
+
 /**
  * What an outgoing message says about its delivery. The words never go beyond what the protocol status means:
  * SimpleX has no "read" state for outgoing messages. `sndRcvd` is a delivery receipt (the recipient's device has the

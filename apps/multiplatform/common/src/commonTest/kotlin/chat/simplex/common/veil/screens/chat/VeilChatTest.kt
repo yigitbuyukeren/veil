@@ -1,5 +1,9 @@
 package chat.simplex.common.veil.screens.chat
 
+import androidx.compose.runtime.mutableStateOf
+import chat.simplex.common.views.chat.ContentFilter
+import kotlinx.coroutines.*
+
 import chat.simplex.common.model.CIStatus
 import chat.simplex.common.model.MsgReceiptStatus
 import chat.simplex.common.model.SndCIStatusProgress
@@ -12,6 +16,72 @@ import kotlin.test.*
 
 // ./gradlew :common:testDebugUnitTest --tests 'chat.simplex.common.veil.screens.chat.*'
 class VeilChatTest {
+  @Test
+  fun searchAndFilterReturnToTheSameBar() {
+    assertEquals(ChatBarMode.Normal, chatBarMode(false, false, false))
+    assertEquals(ChatBarMode.Search, chatBarMode(false, true, false))
+    assertEquals(ChatBarMode.Filter, chatBarMode(false, true, true))
+    assertEquals(ChatBarMode.Filter, chatBarMode(false, false, true))
+    assertEquals(ChatBarMode.Search, chatBarMode(false, true, false))
+    assertEquals(ChatBarMode.Normal, chatBarMode(false, false, false))
+  }
+
+  @Test
+  fun selectionTemporarilyReplacesAnyBar() {
+    for (search in listOf(false, true)) for (filter in listOf(false, true)) {
+      assertEquals(ChatBarMode.Selection, chatBarMode(true, search, filter))
+    }
+  }
+
+  @Test
+  fun changingFiltersRetainsQueryAndRestoresOnlyOnce() = runBlocking {
+    val query = mutableStateOf("")
+    val filter = mutableStateOf<ContentFilter?>(null)
+    var restores = 0
+    val requests = mutableListOf<Pair<String, ContentFilter?>>()
+    val search = VeilChatSearchState(this, query, filter, { true }) { text, option ->
+      requests.add(text to option)
+      option == null
+    }
+    search.capturePosition = { { restores++; Unit } }
+    search.change("çay", null)
+    yield()
+    search.change(query.value, ContentFilter.Files)
+    yield()
+    assertTrue(search.noMatches)
+    assertEquals("çay" to ContentFilter.Files, requests.last())
+    search.change(query.value, null)
+    yield()
+    assertFalse(search.noMatches)
+    assertEquals("çay", query.value)
+    assertEquals(0, restores)
+    search.change("", null)
+    yield()
+    search.change("", null)
+    yield()
+    assertEquals(1, restores)
+    assertEquals(4, requests.size)
+  }
+
+  @Test
+  fun lateResultsCannotReplaceTheNewQueryOrAnotherChat() = runBlocking {
+    var current = true
+    val query = mutableStateOf("")
+    val search = VeilChatSearchState(this, query, mutableStateOf(null), { current }) { text, _ ->
+      if (text == "old") awaitCancellation()
+      true
+    }
+    search.change("old", null)
+    yield()
+    search.change("new", null)
+    yield()
+    current = false
+    search.change("ignored", null)
+    assertEquals("new", query.value)
+    assertFalse(search.noMatches)
+    search.cancel()
+  }
+
   @Test
   fun deliveryMapping() {
     val complete = SndCIStatusProgress.Complete
