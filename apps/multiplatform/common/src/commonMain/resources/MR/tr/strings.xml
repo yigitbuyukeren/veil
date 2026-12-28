@@ -3137,6 +3137,8 @@
   <string name="veil_adv_migrate_tor_title">Tor yanıt vermiyor</string>
   <string name="veil_adv_migrate_tor_text">Başka cihaza taşıma bir arşiv yükler; bu yüzden yalnızca Orbot çalışıp yanıt verirken başlar. Orbot\'u başlatıp yeniden dene.</string>
   <string name="veil_onb_migrate">Başka bir cihazdan taşı</string>
+  <string name="veil_move_send_help">Aktarım boyunca Orbot açık kalsın. Taşıma bağlantısını yalnızca yeni cihazında kullan. Aynı sohbet veritabanını iki cihazda birden çalıştırma.</string>
+  <string name="veil_move_receive_help">Orbot açık kalsın. Yalnızca kendi cihazındaki taşıma bağlantısını kullan. Veritabanı parolanı hazır bulundur.</string>
   <string name="veil_set_sum_profiles">%1$s profil</string>
   <string name="veil_set_sum_profiles_hidden">%1$s gizli</string>
   <string name="veil_set_sum_previews_on">Listede önizleme açık</string>

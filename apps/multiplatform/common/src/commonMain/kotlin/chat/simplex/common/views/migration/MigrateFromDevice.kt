@@ -1,6 +1,8 @@
 package chat.simplex.common.views.migration
 
 import SectionBottomSpacer
+import chat.simplex.common.veil.screens.settings.VeilFlowHeader
+import chat.simplex.common.veil.screens.settings.veilSettingsActive
 import SectionDividerSpaced
 import SectionTextFooter
 import SectionView
@@ -152,7 +154,9 @@ private fun MigrateFromDeviceLayout(
   val tempDatabaseFile = rememberSaveable { mutableStateOf(fileForTemporaryDatabase()) }
 
   ColumnWithScrollBar(maxIntrinsicSize = true) {
-    AppBarTitle(stringResource(MR.strings.migrate_from_device_title))
+    if (veilSettingsActive()) {
+      VeilFlowHeader(stringResource(MR.strings.veil_adv_row_migrate), MR.images.ic_ios_share, stringResource(MR.strings.veil_move_send_help))
+    } else AppBarTitle(stringResource(MR.strings.migrate_from_device_title))
     SectionByState(migrationState, tempDatabaseFile.value, chatReceiver)
     SectionBottomSpacer()
   }

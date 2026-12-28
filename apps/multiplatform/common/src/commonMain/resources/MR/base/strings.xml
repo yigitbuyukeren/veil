@@ -3444,6 +3444,8 @@
   <string name="veil_adv_migrate_tor_title">Tor is not answering</string>
   <string name="veil_adv_migrate_tor_text">Moving to another device uploads an archive, so it only starts while Orbot is running and answers. Start Orbot and try again.</string>
   <string name="veil_onb_migrate">Move from another device</string>
+  <string name="veil_move_send_help">Keep Orbot running during the transfer. Use the transfer link only on your new device. Do not run the same chat database on both devices.</string>
+  <string name="veil_move_receive_help">Keep Orbot running. Only use the transfer link from your own device. Have your database passphrase ready.</string>
   <string name="veil_set_sum_profiles">%1$s profiles</string>
   <string name="veil_set_sum_profiles_hidden">%1$s hidden</string>
   <string name="veil_set_sum_previews_on">Previews on in the list</string>
