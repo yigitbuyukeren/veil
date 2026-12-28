@@ -1,6 +1,8 @@
 package chat.simplex.common.views.usersettings
 
 import SectionBottomSpacer
+import chat.simplex.common.veil.screens.settings.VeilFlowHeader
+import chat.simplex.common.veil.screens.settings.veilSettingsActive
 import SectionItemView
 import SectionDividerSpaced
 import SectionTextFooter
@@ -622,7 +624,13 @@ fun SimplexLockView(
   }
 
   ColumnWithScrollBar {
-    AppBarTitle(stringResource(MR.strings.chat_lock))
+    if (veilSettingsActive()) {
+      VeilFlowHeader(
+        stringResource(if (showSelfDestruct) MR.strings.veil_sd_row else MR.strings.veil_set_privacy_app_lock),
+        MR.images.ic_lock,
+        stringResource(if (showSelfDestruct) MR.strings.veil_sd_note else MR.strings.veil_lock_help),
+      )
+    } else AppBarTitle(stringResource(MR.strings.chat_lock))
     SectionView {
       EnableLock(remember { appPrefs.performLA.state }) { performLAToggle ->
         showAuthScreen.value = performLAToggle

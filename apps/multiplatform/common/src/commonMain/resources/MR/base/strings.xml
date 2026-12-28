@@ -3465,6 +3465,8 @@
   <string name="veil_set_privacy_notif_previews">Notification previews</string>
   <string name="veil_set_privacy_device">This device</string>
   <string name="veil_set_privacy_app_lock">App lock</string>
+  <string name="veil_lock_entry">Screen lock or Veil passcode</string>
+  <string name="veil_lock_help">Choose how to unlock Veil when you return. Your Veil passcode is separate from the database passphrase used for backups.</string>
   <string name="veil_set_privacy_screen_protection">Screen protection</string>
   <string name="veil_set_privacy_connections">New connections</string>
   <string name="veil_set_privacy_incognito">Use random profile</string>

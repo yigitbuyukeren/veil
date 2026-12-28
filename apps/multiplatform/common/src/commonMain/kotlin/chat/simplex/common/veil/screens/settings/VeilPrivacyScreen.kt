@@ -73,7 +73,7 @@ fun VeilPrivacyScreen(setPerformLA: (Boolean) -> Unit, close: () -> Unit) {
     VeilGroup {
       // The lock itself (on/off, mode, passcode screens, authentication) is upstream's lock page; the self-destruct section of it is reached only from "Gelişmiş".
       VeilValueRow(
-        stringResource(MR.strings.veil_set_privacy_app_lock), sub = null, readOnly = false,
+        stringResource(MR.strings.veil_set_privacy_app_lock), sub = stringResource(MR.strings.veil_lock_entry), readOnly = false,
         value = when (appLockState(performLA.value, laMode.value == LAMode.PASSCODE)) {
           AppLockState.Off -> stringResource(MR.strings.veil_set_off)
           AppLockState.System -> stringResource(MR.strings.veil_lock_system)

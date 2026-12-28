@@ -3158,6 +3158,8 @@
   <string name="veil_set_privacy_notif_previews">Bildirim önizlemesi</string>
   <string name="veil_set_privacy_device">Bu cihaz</string>
   <string name="veil_set_privacy_app_lock">Uygulama kilidi</string>
+  <string name="veil_lock_entry">Ekran kilidi veya Veil parolası</string>
+  <string name="veil_lock_help">Uygulamaya döndüğünde Veil kilidini nasıl açacağını seç. Veil parolası, yedeklerde kullanılan veritabanı parolasından ayrıdır.</string>
   <string name="veil_set_privacy_screen_protection">Ekran koruması</string>
   <string name="veil_set_privacy_connections">Yeni bağlantılar</string>
   <string name="veil_set_privacy_incognito">Rastgele profil kullan</string>
