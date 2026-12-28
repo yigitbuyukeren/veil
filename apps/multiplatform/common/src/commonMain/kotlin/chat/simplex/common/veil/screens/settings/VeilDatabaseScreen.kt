@@ -149,7 +149,7 @@ fun VeilDatabaseManagementScreen(close: () -> Unit) {
           passphraseIconRes(passphraseIcon(m.chatDbEncrypted.value, useKeychain.value)),
           stringResource(MR.strings.veil_db_passphrase),
           databaseSummary(m.chatDbEncrypted.value).joinSummary(::renderSummary),
-          onClick = { ModalManager.start.showModal(cardScreen = true) { DatabaseEncryptionView(chatModel, false) } },
+          onClick = ::openDatabasePassphrase,
           enabled = !opsDisabled
         )
       }
@@ -226,6 +226,10 @@ private fun VeilActionRow(icon: ImageResource, title: String, summary: String, d
   }
 }
 
+private fun openDatabasePassphrase() {
+  ModalManager.start.showModal(cardScreen = true) { DatabaseEncryptionView(chatModel, false) }
+}
+
 /**
  * "Yedek al": a backup is always protected by a passphrase the owner chose. Without one the owner is sent to upstream's
  * passphrase screen; with one a short Veil explanation comes before upstream's export (stop chat, archive, file picker).
@@ -236,7 +240,7 @@ private fun veilStartBackup(gate: BackupGate, export: () -> Unit) {
       title = generalGetString(MR.strings.veil_bk_need_title),
       text = generalGetString(MR.strings.veil_bk_need_text),
       confirmText = generalGetString(MR.strings.veil_bk_need_confirm),
-      onConfirm = { ModalManager.start.showModal { DatabaseEncryptionView(chatModel, false) } },
+      onConfirm = ::openDatabasePassphrase,
     )
     BackupGate.Allowed -> AlertManager.shared.showAlertDialog(
       title = generalGetString(MR.strings.veil_bk_ready_title),

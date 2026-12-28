@@ -1,6 +1,8 @@
 package chat.simplex.common.views.database
 
 import SectionBottomSpacer
+import chat.simplex.common.veil.screens.settings.VeilFlowHeader
+import chat.simplex.common.veil.screens.settings.veilSettingsActive
 import SectionItemViewSpaceBetween
 import SectionSpacer
 import SectionView
@@ -114,7 +116,9 @@ fun DatabaseEncryptionLayout(
   fun Layout() {
     Column {
       if (!migration) {
-        AppBarTitle(stringResource(MR.strings.database_passphrase))
+        if (veilSettingsActive()) {
+          VeilFlowHeader(stringResource(MR.strings.veil_db_passphrase), MR.images.ic_lock, stringResource(MR.strings.veil_db_help))
+        } else AppBarTitle(stringResource(MR.strings.database_passphrase))
       } else {
         ChatStoppedView()
         SectionSpacer()

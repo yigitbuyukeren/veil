@@ -3468,6 +3468,7 @@
   <string name="veil_db_files">Dosyalar ve medya</string>
   <string name="veil_db_section_db">Sohbet veritabanı</string>
   <string name="veil_db_passphrase">Veritabanı parolası</string>
+  <string name="veil_db_help">Veritabanı parolanı güvenli bir yerde sakla. Bir yedeği geri yüklemek için o yedeği aldığın sırada kullandığın parola gerekir.</string>
   <string name="veil_db_delete">Tüm verileri sil</string>
   <string name="veil_db_delete_sum">Profilleri, sohbetleri, dosyaları ve sabitleri bu cihazdan siler; geri alınamaz. Önce onay istenir</string>
   <string name="veil_db_stops_note">Yedek alma, geri yükleme ve silme sohbeti durdurur. Sohbet yeniden başlamazsa aşağıdaki anahtardan başlatabilirsin.</string>

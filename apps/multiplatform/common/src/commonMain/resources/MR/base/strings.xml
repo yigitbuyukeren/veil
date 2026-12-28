@@ -3775,6 +3775,7 @@
   <string name="veil_db_files">Files and media</string>
   <string name="veil_db_section_db">Chat database</string>
   <string name="veil_db_passphrase">Database passphrase</string>
+  <string name="veil_db_help">Keep your database passphrase somewhere safe. You need the passphrase in use when a backup was made to restore that backup.</string>
   <string name="veil_db_delete">Delete all data</string>
   <string name="veil_db_delete_sum">Removes profiles, chats, files and pins from this device for good; you are asked to confirm first</string>
   <string name="veil_db_stops_note">Backup, restore and delete stop the chat. If it does not start again, turn it on with the switch below.</string>
