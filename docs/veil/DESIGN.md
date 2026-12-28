@@ -80,24 +80,25 @@ These were decided while the screens were built; the code is the reference.
 
 ## Reachable upstream screens (Android)
 
-Audit of 2026-11-04, tracing navigation from every Veil screen. Status values: **Veil** (Veil screen), **on purpose** (upstream screen opened deliberately), **closed** (hidden by design: not reachable, or closed with a `// Veil:` guard), **gap** (reachable with upstream look or wording; a later pass could redesign or close it).
+Navigation audit from 2026-11-04, updated on 2026-12-28 for search, verification and settings. The table records code paths. See [development status](DEVELOPMENT_STATUS.md) for test evidence. **Veil** marks a Veil screen, **on purpose** identifies a shared flow, **closed** marks an unreachable route and **gap** marks a visible difference.
 
 | Entry point | Screen | Status |
 |---|---|---|
 | Settings, Profiles | `VeilProfilesScreen` (switch, create, hide, unhide, mute, delete through `userProfilesActions`, the code `UserProfilesView` itself uses; hidden-profile password screens and delete confirmations are upstream's; `UserProfilesView` stays in source for the upstream user picker) | Veil |
 | Settings, Notifications | `VeilNotificationsScreen` (mode choice through upstream's `changeNotificationsMode`; `NotificationsSettingsView` stays in source) | Veil |
 | Settings, Database and passphrase | `VeilDatabaseScreen` and `VeilDatabaseManagementScreen` (delete messages after, delete files, backup = export, restore = import, delete all data = delete database, run chat; Veil questions come before backup and restore) call `databaseActions` / `databaseManagementActions`, the code `DatabaseView` and `DatabaseManagementView` ran, so every confirmation is upstream's; `DatabaseView` stays in source | Veil |
-| Settings, Database and passphrase, "Veritabanı parolası" | `DatabaseEncryptionView` (set, change or remove the passphrase; opened from a Veil row) | on purpose (safety-critical); gap: upstream look |
+| Settings, Database and passphrase, "Veritabanı parolası" | Settings and the backup prompt open the same card. `DatabaseEncryptionView` keeps the passphrase form and chat restart logic. | Veil heading and backup advice, shared form on purpose |
 | Settings, Privacy, "Diğer gizlilik ayarları" | `PrivacySettingsView`, `MorePrivacyView` (link previews toggle is policy-locked) | Veil (`VeilMorePrivacyScreen`; the link-previews row stays locked in `VeilPrivacyScreen`; upstream screens only in source) |
 | Settings, Tor and status, "Sunucular ve ağ" | `NetworkAndServersView` (read-only; WebRTC servers section now hidden) | Veil read-only relay list (`VeilServersScreen`: hosts of enabled message and file servers, `.onion` marked); upstream's `NetworkAndServersView` only in debug builds |
-| Settings, Privacy, "Uygulama kilidi" | `SimplexLockView` (turn the lock on or off, mode, passcode; self-destruct section hidden here) | on purpose (authentication flows); gap: upstream look |
-| Settings, Gelişmiş, "Kendini imha parolası" | warning, then `SimplexLockView` with the self-destruct section | on purpose (security-critical); gap: upstream look |
-| Settings, Gelişmiş | `VersionInfoView`, `DeveloperView` (terminal and terminal-app link now debug builds only) | on purpose; gap: upstream look |
-| Settings, Hakkında | Veil about and licenses; design gallery in debug builds | Veil |
+| Settings, Privacy, "Uygulama kilidi" | `SimplexLockView` with the self-destruct section hidden | Veil heading and explanation, shared authentication on purpose |
+| Settings, Gelişmiş, "Kendini imha parolası" | Passcode requirement and warning, then `SimplexLockView` with the self-destruct section | Veil warning and heading, shared authentication on purpose |
+| Settings, Gelişmiş or Hakkında, version | `VeilVersionScreen` shows the app build and, when available, core and messaging library versions. Developer tools retain `DeveloperView`, `doWithAuth` and the debug-only console. | Veil version screen and developer heading, shared settings on purpose |
+| Settings, Hakkında | Veil about and licenses, design gallery in debug builds | Veil |
+| Conversation, search | `VeilChatSearchBar` uses `SearchTextField` and `apiFindMessages`. All messages removes the media filter and keeps the query. Selection temporarily replaces the bar. | Veil, shared search and result navigation |
 | Chat list, avatar sheet, rename connection; tap on a pending connection | `ContactConnectionInfoView` | Veil (`VeilContactConnectionScreen`; upstream screen only in source; its explainers `AddContactLearnMore` and `IncognitoView` and the delete dialog stay upstream's) |
 | Chat info (direct), "Kişi tercihleri" | `ContactPreferencesView` (calls preference hidden unless calls are on) | Veil (`VeilContactPreferencesScreen`; upstream screen only in source) |
 | Chat info (direct), "Gelişmiş" | `ChatInfoView` (call buttons hidden unless calls are on) | Veil (`VeilContactAdvancedScreen`; address switch and delete-after dialogs stay upstream's; search, call buttons and the chat theme editor are not offered; upstream screen only in source) |
-| Chat info, security code | Veil verify screen with `ScanCodeView` camera scanner | Veil, upstream scanner |
+| Chat info, security code | `VeilScreenScaffold` hosts `QRCodeScanner`. Camera permissions and the scan result handler are shared with `ScanCodeView`. | Veil, shared scanner on purpose |
 | Group info, preferences, edit, welcome | `VeilGroupPrefsScreen`, `VeilGroupProfileScreen`, `VeilGroupWelcomeScreen` | Veil |
 | Group info, "Gelişmiş", add members, group link | `GroupChatInfoView`, `AddGroupMembersView`, `GroupLinkView` | Veil (`VeilGroupAdvancedScreen`, `VeilGroupBulkScreen`, `VeilAddMembersScreen`; the group link card of the Veil group info stands in for `GroupLinkView`; member support, reports and own support chat open upstream's screens; search and the chat theme editor are not offered; upstream screens only in source) |
 | Group member, "Ayrıntılar" | `GroupMemberInfoView` (call buttons hidden unless calls are on) | Veil (`VeilMemberDetailsScreen`; call buttons are not offered; upstream screen only in source) |
@@ -108,12 +109,12 @@ Audit of 2026-11-04, tracing navigation from every Veil screen. Status values: *
 | Lock, passcode, database error, splash, alerts | Veil system screens | Veil |
 | User picker ("use from desktop", "link a mobile") | `UserPicker` is composed, but nothing opens it on Android | closed (not reachable) |
 | Upstream `SettingsView`, `HelpView`, `WhatsNewView`, `SimpleXInfo` ("About SimpleX Chat") | reachable only from the upstream chat list and user picker | closed (not reachable) |
-| Device migration ("Başka cihaza taşı", "Başka bir cihazdan taşı") | `MigrateFromDeviceView` from Settings > Gelişmiş (`VeilAdvancedScreen`, Tor proxy checked first); `MigrateToDeviceView` from the Veil name step of the onboarding; `App.kt` still does not show a leftover migration state on Android | on purpose (Gelişmiş) |
+| Device migration ("Başka cihaza taşı", "Başka bir cihazdan taşı") | `MigrateFromDeviceView` opens after the Tor and authentication checks. The onboarding name step opens `MigrateToDeviceView` with any retained state. Android does not automatically display that modal on launch. | Veil guidance in both directions. Progress, cleanup and back handling stay shared on purpose. |
 | Upstream chat list, new chat sheet, channel creation, promotions | not routed on Android; promotions stay off behind `VeilBranding.UPSTREAM_PROMOTIONS` | closed |
 | Calls: call buttons, calls preference, incoming calls | guarded by `VeilNetworkPolicy.callsAllowed()` (off unless the user opts in) | closed by default; opt-in |
 | Calls: WebRTC (ICE) servers | guarded by `VeilNetworkPolicy.CALLS_ENABLED` (always `false`) | closed |
 
-Gaps for a later pass: the upstream screens marked "on purpose" (look and Turkish wording), SimpleX wording in the system notification channels, the foreground service notification and the lock texts, viewing channels in the manifest ([BRANDING.md](BRANDING.md)).
+Pending checks include shared form wording, relay group screens and Android channel names after an upgrade. See [branding](BRANDING.md) and the [acceptance record](DEVELOPMENT_STATUS.md).
 
 ## Language policy
 

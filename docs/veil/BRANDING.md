@@ -25,10 +25,11 @@ The Veil onboarding, chat list, chat frame, new chat, group, settings and system
 
 ## Still upstream-branded (to resolve before any distribution)
 
-Found by the reachability audit. After the wording pass of 2026-11-05 (N4b), "SimpleX" occurs 72 times in `MR/base` and 61 times in `MR/tr` (ratchet baseline, `scripts/ci/strings-simplex-baseline.txt`, counted by `scripts/ci/strings-check.sh`; the older 116 and 105 were out of date).
+On 2026-12-28 the incoming call prompt changed to Veil. The [string audit](../../scripts/ci/strings-check.sh) counts 71 occurrences of "SimpleX" in `MR/base` and 60 in `MR/tr`. It rejects duplicate keys in either file. These counts include attribution and strings outside the Android navigation paths.
 
-- **Upstream screens opened on purpose** (version and developer tools; group "Gelişmiş", add members, member details, preferences, profile and welcome message are Veil pages since N6e): the strings these screens use were reduced on 2026-11-05 (N4b): links say "invite links", names say "public name", the background texts say "Veil". Still open: the upstream look, and any "SimpleX" left in their strings (counted in the ratchet). Kept on purpose: relay and operator terms, the About pages, supporter badges.
-- **Database:** the database page, export, import, delete and the run-chat switch are Veil pages (N6f); the confirmation dialogs they show are upstream's and keep upstream's wording (none of them names SimpleX). The passphrase screen (`DatabaseEncryptionView`) is upstream's, with its look and texts.
+- **Shared screens.** The [navigation map](DESIGN.md) records which group screens, developer settings and forms still use shared controls. Version details now open in Veil. Operator and relay terms retain their names.
+- **Database and lock.** Veil provides headings and guidance. The shared forms still perform authentication, passphrase changes, export and restore.
+- **Notifications.** Background and ongoing call service channels use localized labels. The IDs and importance are unchanged. Upgrade behavior needs a device check.
 - **Network and servers:** the Veil relay list names no operators; upstream's operator pages remain only in debug builds.
 - **Other locales:** non-English files other than Turkish still say SimpleX in many strings (only `app_name` is set to Veil everywhere).
 - **Deep link:** the manifest keeps only the `simplex:` scheme (no web host filters, no auto-verify), because invitations on the network use it.

@@ -2,7 +2,7 @@
 
 **This is the single status source for Veil.** Other documents link here instead of repeating status; evidence documents ([EMULATOR_TESTS.md](EMULATOR_TESTS.md), [TOR_ONLY.md](TOR_ONLY.md), [NETWORK_EGRESS.md](NETWORK_EGRESS.md)) hold the recorded results. Plans for work not done: [ROADMAP.md](ROADMAP.md).
 
-Updated 2026-11-25 (evidence from 2026-11-04 to 2026-11-10). Base: SimpleX Chat v7.0.3 (`b3907c9`). Evidence rules: PASS only with a recorded test; everything else is NOT TESTED, NOT STARTED or BLOCKED. No issue is closed; all await independent review.
+Updated 2026-12-28. The base is SimpleX Chat v7.0.3 (`b3907c9`). PASS requires a recorded test. Other states are NOT TESTED, NOT STARTED or BLOCKED. All issues await independent review.
 
 ## Summary
 
@@ -13,6 +13,23 @@ Updated 2026-11-25 (evidence from 2026-11-04 to 2026-11-10). Base: SimpleX Chat 
 | Redesign "Tül" & Veil screens | **Implemented in code, NOT TESTED** on a device or emulator (builds and Veil unit tests pass); not "done" until shown working |
 | Native core | Prebuilt official `libsimplex.so`/`libsupport.so` from v7.0.3, verified by SHA-256 and GPG signatures in CI; not built from source by decision ([NATIVE_CORE.md](NATIVE_CORE.md)) |
 | Tor-only policy | Enforced at `ChatController.apiSetNetworkConfig`, network settings locked read-only, status screen checks active config via `VeilNetworkPolicy.isCompliant`; code and unit tests only (UI/device NOT TESTED) |
+
+## Android screen changes and checkout checks (2026-12-28)
+
+The [navigation map](DESIGN.md) describes the entry points. The [Android checkout](ANDROID_BUILD.md#android-only-checkout-optional) omitted the website, blog, iOS app and support bot. A fresh output directory with a warm Gradle dependency cache produced the arm64 FOSS debug APK. All 282 common tests and the Android unit test passed with zero skips. Both upstream signatures and the APK digest matched the pinned release. The docs, strings, network policy, egress inventory, workflow and 27 preset relay checks passed.
+
+The Android 15 emulator lacked installation space (`INSTALL_FAILED_INSUFFICIENT_STORAGE`). **Device validation is BLOCKED**. The checks below describe source comparisons and JVM tests. Use disposable profiles for the pending tests, with both English and Turkish, Gece and Sis, large text and TalkBack.
+
+| Surface | Local evidence | Pending device checks |
+|---|---|---|
+| Chat search | `VeilChatTest` covers mode priority, keeping the query when filters change, empty results, cancellation, and calling the restore action once. | Direct and group chats, open a result, go back, check the draft and exact scroll position, including older pages. |
+| Version and QR | Both version entries open the same screen. The camera and result handler are shared with the original scan view. | Check both entry points, camera permission denial, incorrect and valid codes, and return to the same contact. |
+| Notifications | Channel IDs and importance match `7ab7d87ac`. Both languages have localized service names. | Upgrade in place with a muted channel and verify its preferences, localized names and lock-screen privacy. |
+| App lock | `VeilLockLogicTest` covers lock modes, delay and self-destruct entry conditions. The shared authentication code is unchanged. | Cancel, reject an incorrect passcode, reopen after the delay and verify the privacy entry hides destructive options. |
+| Database passphrase | `VeilBackupLogicTest` covers missing, random and user-chosen passphrase cases. The form still handles key entry and chat restart. | Open from both routes, cancel and retry an incorrect entry. Check restart and recovery using [backup tests](BACKUP_TESTS.md). |
+| Transfer | `VeilSettingsLogicTest` covers proxy availability. The original authentication, close restrictions and cleanup paths are unchanged. | Verify Orbot unavailable, cancel before upload, interrupt transfer and reopen both devices. Follow the [Tor checks](TOR_ONLY.md). |
+
+Revert an individual screen change with a new commit. The shared header was introduced with app lock. Keep it while any later screen still references it. The checkout can be expanded with `git sparse-checkout disable` without changing repository history.
 
 ## Implemented app-layer work (2026-11-04 to 2026-11-10, NOT TESTED on devices)
 
