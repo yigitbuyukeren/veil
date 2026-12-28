@@ -201,7 +201,7 @@ export class SupportBot {
 
   async onChatItemUpdated(evt: CEvt.ChatItemUpdated): Promise<void> {
     if (evt.user.userId !== this.mainUserId) return
-    const {chatInfo} = evt.chatItem
+    const {chatInfo} = evt.chatItemUpdate
     if (chatInfo.type !== "group") return
     const groupInfo = chatInfo.groupInfo
     if (!groupInfo.businessChat) return

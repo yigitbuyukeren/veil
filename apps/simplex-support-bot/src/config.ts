@@ -21,10 +21,8 @@ export interface Config {
   grokApiKey: string | null
 }
 
-// Mirrors packages/simplex-chat-nodejs/src/download-libs.js so runtime detection
-// matches what was used at install time. Works whether the user installed via
-// SIMPLEX_BACKEND env var, .npmrc (→ npm_config_simplex_backend), or the
-// --simplex_backend=postgres CLI flag (also surfaced as npm_config_*).
+// ChatApi.init loads the backend at startup. Prefer the explicit environment
+// variable and keep the npm setting for existing deployments.
 export function detectBackend(): Backend {
   const raw = (process.env.SIMPLEX_BACKEND || process.env.npm_config_simplex_backend || "sqlite").toLowerCase()
   if (raw !== "sqlite" && raw !== "postgres") {

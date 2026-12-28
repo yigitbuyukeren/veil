@@ -584,9 +584,10 @@ function updatedEvent(groupId: number, chatItem: any, userId = MAIN_USER_ID) {
   return {
     type: "chatItemUpdated" as const,
     user: makeUser(userId),
-    chatItem: {
+    chatItemUpdate: {
       chatInfo: {type: "group", groupInfo: makeGroupInfo(groupId, groupId === TEAM_GROUP_ID ? {businessChat: null} : {})},
-      chatItem,
+      prevChatItem: chatItem,
+      chatItem: {...chatItem, meta: {...chatItem.meta, itemEdited: true}},
     },
   }
 }
