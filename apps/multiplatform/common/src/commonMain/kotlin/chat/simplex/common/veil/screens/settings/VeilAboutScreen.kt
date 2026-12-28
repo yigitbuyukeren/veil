@@ -35,7 +35,8 @@ fun VeilAboutScreen(close: () -> Unit) {
     VeilGroup {
       VeilValueRow(
         stringResource(MR.strings.veil_set_about_version), sub = null, readOnly = false,
-        value = versionName + (if (versionCode != null) " ($versionCode)" else "")
+        value = versionName + (if (versionCode != null) " ($versionCode)" else ""),
+        onClick = { veilShowSettingsPage { VeilVersionScreen(it) } }
       )
       VeilRowDivider()
       VeilValueRow(

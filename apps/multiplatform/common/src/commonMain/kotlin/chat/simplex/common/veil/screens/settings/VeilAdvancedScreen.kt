@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 fun veilMigrationMayStart(torProxyAnswers: Boolean): Boolean = torProxyAnswers
 
 /**
- * "Gelişmiş": move to another device, version info, developer tools. Each row opens upstream's screen; the migration
+ * "Gelişmiş": move to another device, version info, developer tools. The migration
  * itself is upstream's `MigrateFromDeviceView` (its temporary chat controller sets its network config through
  * `apiSetNetworkConfig`, which `VeilNetworkPolicy.enforce` rewrites, so the archive upload goes through the Tor proxy).
  */
@@ -46,14 +46,7 @@ fun VeilAdvancedScreen(setPerformLA: (Boolean) -> Unit, close: () -> Unit) {
       VeilNavRow(
         MR.images.ic_info, stringResource(MR.strings.veil_adv_row_version),
         appVersionInfo.first,
-        onClick = {
-          showUpstreamSettings {
-            VersionInfoView(
-              showSettingsModal = { modalView -> { ModalManager.start.showModal(settings = true, cardScreen = true) { modalView(chatModel) } } },
-              withAuth = ::doWithAuth
-            )
-          }
-        }
+        onClick = { veilShowSettingsPage { VeilVersionScreen(it) } }
       )
       VeilRowDivider()
       VeilNavRow(
