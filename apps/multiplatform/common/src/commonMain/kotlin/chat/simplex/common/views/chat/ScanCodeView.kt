@@ -16,18 +16,15 @@ import dev.icerock.moko.resources.compose.stringResource
 fun ScanCodeView(verifyCode: suspend (String?) -> Boolean, close: () -> Unit) {
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.scan_code))
-    QRCodeScanner { text ->
-      val success  = verifyCode(text)
-      if (success) {
-        close()
-      } else {
-        AlertManager.shared.showAlertMsg(
-          title = generalGetString(MR.strings.incorrect_code)
-        )
-      }
-      success
-    }
+    QRCodeScanner(onBarcode = securityCodeHandler(verifyCode, close))
     Text(stringResource(MR.strings.scan_code_from_contacts_app), Modifier.padding(horizontal = DEFAULT_PADDING))
     SectionBottomSpacer()
   }
+}
+
+// Both frames use the same scanner result contract. A rejected scan leaves the camera open.
+internal fun securityCodeHandler(verifyCode: suspend (String?) -> Boolean, close: () -> Unit): suspend (String) -> Boolean = { text ->
+  val success = verifyCode(text)
+  if (success) close() else AlertManager.shared.showAlertMsg(title = generalGetString(MR.strings.incorrect_code))
+  success
 }

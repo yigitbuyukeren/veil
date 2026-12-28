@@ -21,7 +21,8 @@ import chat.simplex.common.model.*
 import chat.simplex.common.platform.*
 import chat.simplex.common.veil.design.*
 import chat.simplex.common.veil.screens.chatlist.avatarSeed
-import chat.simplex.common.views.chat.ScanCodeView
+import chat.simplex.common.views.chat.securityCodeHandler
+import chat.simplex.common.views.newchat.QRCodeScanner
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.newchat.qrCodeBitmap
 import chat.simplex.res.MR
@@ -34,7 +35,7 @@ import kotlinx.datetime.Clock
  * Güvenlik kodu (security code) screen. The data and the actions are upstream's: the code comes from
  * `apiGetContactCode` / `apiGetGroupMemberCode`, "mark verified" and "clear" are `apiVerifyContact` /
  * `apiVerifyGroupMember` with the same model updates `ChatInfoView` / `GroupMemberInfoView` do, and scanning uses
- * upstream's `ScanCodeView`.
+ * the same camera permissions and result handler as `ScanCodeView`.
  */
 
 /**
@@ -113,8 +114,19 @@ fun VeilVerifyCodeView(
           VeilButton(
             stringResource(MR.strings.veil_verify_scan),
             onClick = {
-              ModalManager.end.showModal {
-                ScanCodeView(verifyCode) { ModalManager.end.closeModal() }
+              ModalManager.end.showCustomModal { closeScanner ->
+                VeilScreenScaffold(stringResource(MR.strings.veil_verify_scan), closeScanner) {
+                  VeilCard(Modifier.fillMaxWidth()) {
+                    BasicText(
+                      stringResource(MR.strings.scan_code_from_contacts_app),
+                      style = VeilTheme.type.bodyLarge.copy(color = VeilTheme.colors.ink),
+                    )
+                    QRCodeScanner(
+                      padding = PaddingValues(top = 16.dp),
+                      onBarcode = securityCodeHandler(verifyCode, closeScanner),
+                    )
+                  }
+                }
               }
             },
             style = VeilButtonStyle.Secondary,
