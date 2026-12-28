@@ -12,6 +12,14 @@ dump $res/tr/strings.xml > /tmp/.strings-tr.$$
 trap 'rm -f /tmp/.strings-base.$$ /tmp/.strings-tr.$$' EXIT
 bf=/tmp/.strings-base.$$
 tf=/tmp/.strings-tr.$$
+# Check opening tags separately so multi-line messages are covered too.
+for l in base tr; do
+  duplicates=$(sed -nE 's/^[[:space:]]*<string name="([^"]+)".*/\1/p' "$res/$l/strings.xml" | LC_ALL=C sort | uniq -d)
+  if [ -n "$duplicates" ]; then
+    echo "STRINGS FAIL: duplicate keys in $l: $duplicates"
+    fail=1
+  fi
+done
 # 1. veil_ keys: same set in base and tr
 bk=$(grep -E '^veil_' $bf | cut -f1 | sort)
 tk=$(grep -E '^veil_' $tf | cut -f1 | sort)
