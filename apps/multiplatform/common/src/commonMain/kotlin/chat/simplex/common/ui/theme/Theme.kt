@@ -459,18 +459,6 @@ fun List<ThemeOverrides>.replace(theme: ThemeOverrides): List<ThemeOverrides> {
 
 fun List<ThemeOverrides>.sameTheme(type: WallpaperType?, themeName: String): ThemeOverrides? = firstOrNull { it.isSame(type, themeName) }
 
-/** See [ThemesTest.testSkipDuplicates] */
-fun List<ThemeOverrides>.skipDuplicates(): List<ThemeOverrides> {
-  val res = ArrayList<ThemeOverrides>()
-  forEach { theme ->
-    val themeType = WallpaperType.from(theme.wallpaper)
-    if (res.none { it.themeId == theme.themeId || it.isSame(themeType, theme.base.themeName) }) {
-      res.add(theme)
-    }
-  }
-  return res
-}
-
 // Spec: spec/services/theme.md#ThemeModeOverrides
 @Serializable
 data class ThemeModeOverrides (

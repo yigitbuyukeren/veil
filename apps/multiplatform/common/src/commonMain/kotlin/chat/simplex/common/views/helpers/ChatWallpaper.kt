@@ -308,7 +308,7 @@ sealed class WallpaperType {
     val filename: String,
     override val scale: Float?,
   ): WallpaperType() {
-    val predefinedImageScale = PresetWallpaper.from(filename)?.scale ?: 1f
+    val predefinedImageScale: Float get() = PresetWallpaper.from(filename)?.scale ?: 1f
   }
 
   data class Image(

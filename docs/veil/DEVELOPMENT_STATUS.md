@@ -26,7 +26,8 @@ Detailed per-commit logs live in Git history. Summary of what exists in code on 
 - **Fixes & known test status:**
   - `ChatItemView` ART `VerifyError` fixed by extracting non-inline `ChatItemContainer` (verified on Android 15 arm64 emulator with `dalvikvm -Xverify:all`; phone chat rendering NOT TESTED).
   - Bubble meta-line width fixed; `VeilPins.save` persistence bug fixed; live-message "nothing happens" report remains **NOT FIXED** (needs device).
-  - Latest recorded validation (2026-11-06 / 2026-11-10): arm64 FOSS debug build, **273 Veil Android common unit tests** (264 on the chat-bar commit), Android unit test, `docs-check.sh`, `strings-check.sh`, `policy-check.sh`, `egress-check.sh` **PASS**. Unresolved: full upstream common suite has 5 failures in `ChatItemsMergerTest`, `ProviderForGalleryTest` and `ThemesTest` (`androidAppContext` uninitialized).
+  - November validation (2026-11-06 / 2026-11-10) passed the arm64 FOSS debug build, 273 Veil common tests, the Android unit test and the four static checks. Five upstream tests failed with an uninitialized Android context.
+  - On 2026-12-28 the same five failures reproduced on `7ab7d87ac`. Deferring UI resource lookups and avoiding local path resolution for remote gallery items restored `ChatItemsMergerTest`, `ProviderForGalleryTest` and `ThemesTest`. The arm64 FOSS debug build, all 278 common tests and the Android unit test passed locally with no exclusions. CI now runs the full common suite.
 
 ## Open items
 

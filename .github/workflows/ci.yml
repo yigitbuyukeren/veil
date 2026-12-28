@@ -49,16 +49,16 @@ jobs:
         env:
           JAVA_TOOL_OPTIONS: -Duser.language=en -Duser.country=US
         run: ./gradlew assembleFossDebug :android:testFossDebugUnitTest -Pveil.abis=arm64-v8a --console=plain
-      - name: Veil unit tests (all 25 Veil classes, upstream suite excluded)
+      - name: Common unit tests (Veil and upstream)
         working-directory: apps/multiplatform
         env:
           JAVA_TOOL_OPTIONS: -Duser.language=en -Duser.country=US
-        run: ./gradlew :common:testDebugUnitTest --tests 'chat.simplex.common.veil.*' --tests 'chat.simplex.app.VeilNetworkPolicyTest' --tests 'chat.simplex.app.VeilCallPreferencesTest' -Pveil.abis=arm64-v8a --console=plain
+        run: ./gradlew :common:testDebugUnitTest -Pveil.abis=arm64-v8a --console=plain
       - name: Summary (what ran and what did not)
         if: always()
         run: |
           {
             echo "### Veil CI status"
-            echo "- RAN: secret scan, docs check, strings check, workflow lint (job static); FOSS debug build, Android template unit test, all 25 Veil common unit tests (this job)"
-            echo "- NOT RUN: lint, armeabi-v7a, native core from source (not planned: prebuilt, signature-verified libs), third-party license inventory, instrumented and real-device tests; upstream common suite (5 known failures in ChatItemsMergerTest, ProviderForGalleryTest, ThemesTest)"
+            echo "- Configured checks: static checks, FOSS debug build, Android unit test and full common unit suite (Veil and upstream). See individual steps for results."
+            echo "- Outside this job: Android lint, armeabi-v7a, native core from source, third-party license inventory, instrumented and real-device tests."
           } >> "$GITHUB_STEP_SUMMARY"
