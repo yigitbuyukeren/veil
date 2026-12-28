@@ -153,7 +153,7 @@
     <string name="smp_servers_save">Sunucuları kaydet</string>
     <string name="scan_code">Kodu okut</string>
     <string name="smp_servers_scan_qr">Sunucunun karekodunu okut</string>
-    <string name="scan_code_from_contacts_app">Konuştuğunuz kişinin uygulamasından güvenlik kodunu okut.</string>
+    <string name="scan_code_from_contacts_app">Karşındaki kişinin ekranında görünen güvenlik kodunu kamerayla tara.</string>
     <string name="ensure_ICE_server_address_are_correct_format_and_unique">WebRTC ICE sunucu adreslerinin doğru formatta olduğundan emin olun: Satırlara ayrılmış ve yinelenmemiş şekilde.</string>
     <string name="save_servers_button">Kaydet</string>
     <string name="theme_colors_section_title">Arayüz renkleri</string>
@@ -1035,7 +1035,7 @@
     <string name="this_string_is_not_a_connection_link">Bu dize bir bağlantı linki değil!</string>
     <string name="rate_the_app">Uygulamaya puan verin</string>
     <string name="to_reveal_profile_enter_password">Gizli profilinizi ortaya çıkarmak için, Sohbet profilleriniz sayfasındaki arama alanına tam bir parola girin.</string>
-    <string name="open_simplex_chat_to_accept_call">Aramayı kabul etmek için SimpleX Chat\'i açın</string>
+    <string name="open_simplex_chat_to_accept_call">Aramayı yanıtlamak için Veil\'i aç</string>
     <string name="status_no_e2e_encryption">uçtan uca şifreleme yok</string>
     <string name="call_connection_peer_to_peer">eşler arası</string>
     <string name="icon_descr_call_pending_sent">Bekleyen arama</string>
@@ -1187,6 +1187,8 @@
     <string name="send_us_an_email">Bize e-posta gönder</string>
     <string name="v4_2_security_assessment_desc">SimpleX Chat\'in güvenliği Trail of Bits tarafından denetlenmiştir.</string>
     <string name="simplex_service_notification_title">Veil hizmeti</string>
+    <string name="veil_channel_messages_service">Veil arka plan hizmeti</string>
+    <string name="veil_channel_call_service">Devam eden Veil aramaları</string>
     <string name="is_verified">%s onaylı</string>
     <string name="password_to_show">Göserilecek parola</string>
     <string name="incognito_info_allows">Tek bir sohbet profilinde, aralarında herhangi bir veri paylaşımı olmadan birden fazla anonim bağlantı kurmaya izin verir.</string>
@@ -1473,7 +1475,7 @@
     <string name="correct_name_to">İsmi %s olarak düzelt?</string>
     <string name="sync_connection_force_confirm">Bağlantıyı yeniden senkronize etmek</string>
     <string name="waiting_for_mobile_to_connect">Bağlanmak için telefon bekleniyor:</string>
-    <string name="enable_camera_access">Kamera erişimini etkinleştir</string>
+    <string name="enable_camera_access">Kameraya erişim izni ver</string>
     <string name="delete_messages__question">%d mesajlarını sil?</string>
     <string name="marked_deleted_description">silinmiş olarak işaretlenmiş</string>
     <string name="you_can_view_invitation_link_again">Bağlantı detaylarından davet bağlantısını yeniden görüntüleyebilirsin.</string>
@@ -1588,7 +1590,7 @@
 \n- çoklu mesaj gönderme
 \n(20 kişiye kadar).
 \n- daha hızlı ve daha stabil.</string>
-    <string name="tap_to_scan">Taramak için tıkla</string>
+    <string name="tap_to_scan">Taramak için dokun</string>
     <string name="keep_invitation_link">Tut</string>
     <string name="lock_after">Sonra kilitle</string>
     <string name="tap_to_paste_link">Bağlantı yapıştırmak için tıkla</string>
